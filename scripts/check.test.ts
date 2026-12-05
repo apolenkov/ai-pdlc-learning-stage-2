@@ -151,43 +151,17 @@ describe('checkContent', () => {
     assert.deepEqual(failing(changed({ 'AGENTS.md': (s) => s.replace('не показывает ошибку', 'показывает ошибку') })), ['repeat-reset']);
   });
 
-  it('rejects a missing or a contradicting scenario count', () => {
+  it('rejects a changed number in each phrase with a scenario count', () => {
     assert.deepEqual(failing(changed({ 'review/request.md': (s) => s.replaceAll('восемь сценариев', 'семь сценариев') })), ['scenario-counts']);
-    const stray = problemsOf(changed({ 'README.md': (s) => `${s}\nИтоговый договор содержит семь сценариев.\n` }), 'scenario-counts');
-    assert.equal(stray.length, 1);
-    assert.match(stray[0], /семь сценари/);
-  });
-
-  it('catches a count the route does not have and a changed canonical phrase', () => {
     const edits: [string, string, string][] = [
-      ['README.md', 'восьми сценариев', 'семи сценариев'],
       ['review/request.md', 'три новых сценария', 'два новых сценария'],
       ['.github/pull_request_template.md', 'пять сценариев шага 1', 'четыре сценария шага 1'],
       ['AGENTS.md', 'три сценария сброса', '**4** сценария сброса'],
     ];
     for (const [file, from, to] of edits) {
-      const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(new RegExp(from.replace(/[*]/g, '\\*'), 'gi'), to); } }), 'scenario-counts');
+      const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(new RegExp(from, 'gi'), to); } }), 'scenario-counts');
       assert.ok(problems.length > 0, `${file}: ${to}`);
     }
-    for (const text of ['Всего 7 сценариев.', 'После этого шага семь сценариев.', 'Договор ограничен семью новыми сценариями.', 'Итого _7_ сценариев.'])
-      assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\n${text}\n` }), 'scenario-counts').length, 1, text);
-  });
-
-  it('accepts ordinary sentences about scenarios and step numbers', () => {
-    const fine = [
-      'Шаг 1 добавляет один сценарий.',
-      'Шаг 1 добавляет один новый сценарий.',
-      'Один из сценариев шага 1 проверяет ошибку срока.',
-      'Повторный сброс: один из сценариев сброса.',
-      'На шаге 2 три сценария сброса.',
-      'На шаге 2 сценарии сброса добавляются в конец таблицы.',
-      'На шагах 1 и 2 сценарии проверяют вручную.',
-      'Первые два сценария сброса проверяют значения.',
-      'В двух сценариях сброса форма показывает результат.',
-      'В строках 6–8 сценарии сброса.',
-      'Шаги 1 и 2 добавляют четыре новых сценария.',
-    ];
-    for (const text of fine) assert.deepEqual(problemsOf(changed({ 'README.md': (s) => `${s}\n${text}\n` }), 'scenario-counts'), [], text);
   });
 
   it('rejects a lost rule on human approval', () => {

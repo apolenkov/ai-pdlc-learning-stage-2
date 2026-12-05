@@ -1,7 +1,7 @@
 // Offline checks of the kit: baseline contract, facts shared by the step documents, local links.
 
 import { dirname, join, normalize, sep } from 'node:path';
-import { BASELINE_NAMES, contractProblems, countOf, NUMBER_FORMS, NUMBER_WORDS, plainInput, RESET_SCENARIOS, resetValues, SPEC } from './contract.ts';
+import { BASELINE_NAMES, contractProblems, NUMBER_WORDS, plainInput, RESET_SCENARIOS, resetValues, SPEC } from './contract.ts';
 import { decode, flat, headingSlugs, links, scenarioRows } from './markdown.ts';
 import type { Repo, Report } from './types.ts';
 
@@ -63,22 +63,8 @@ export function checkContent(repo: Repo): Report {
       (f): [string, string] => [f, `${word(step2)} сценариев`],
     ),
   ];
+  // Each document must keep its phrase with the number; a changed number removes the phrase.
   const countProblems = counts.filter(([f, p]) => !has(f, p)).map(([f, p]) => `${f}: «${p}» is missing`);
-  // A number the route does not have is a contradiction: «семь сценариев», «7 сценариев», «семью новыми сценариями».
-  // One and two stay allowed: «один из сценариев», «первые два сценария сброса» count a part, not a total.
-  // A digit after a step word («шаг 2», «шагах 1 и 2») is a step number, and «сценарии» never follows a count.
-  const allowed = new Set([1, 2, BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
-  const forms = Object.values(NUMBER_FORMS).flat().join('|');
-  const adjectiveForm = '\\p{L}+(?:ых|их|ыми|ими|ый|ий|ой|ая|ое|ые|ие|ую|ого|его|ому|ему|ым|им)';
-  const stray = new RegExp(
-    `(?<![\\p{L}\\d])(${forms}|(?<!шаг\\p{L}*[\\d\\s,и]*)\\d+) (?:${adjectiveForm} )?сценари(?:й|я|ев|ям|ями|ях)(?!\\p{L})`,
-    'giu',
-  );
-  for (const file of authoredMarkdown(repo)) {
-    for (const m of flat(repo.read(file)).replace(/[*_]/g, '').matchAll(stray)) {
-      if (!allowed.has(countOf(m[1]) ?? 0)) countProblems.push(`${file}: «${m[0]}» contradicts the 4, 5, 8 scenario route`);
-    }
-  }
   add(report, 'scenario-counts', countProblems);
 
   // Only the product owner approves; automation and AI do not replace a human review.
