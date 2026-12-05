@@ -1,7 +1,7 @@
 // Offline checks of the kit: baseline contract, facts shared by the step documents, local links.
 
 import { dirname, join, normalize, sep } from 'node:path';
-import { BASELINE_NAMES, contractProblems, NUMBER_WORDS, OTHER_NUMBER_WORDS, plainInput, RESET_SCENARIOS, resetValues, SPEC } from './contract.ts';
+import { BASELINE_NAMES, contractProblems, countOf, NUMBER_FORMS, NUMBER_WORDS, plainInput, RESET_SCENARIOS, resetValues, SPEC } from './contract.ts';
 import { decode, flat, headingSlugs, links, scenarioRows } from './markdown.ts';
 import type { Repo, Report } from './types.ts';
 
@@ -62,12 +62,24 @@ export function checkContent(repo: Repo): Report {
     ),
   ];
   const countProblems = counts.filter(([f, p]) => !has(f, p)).map(([f, p]) => `${f}: «${p}» is missing`);
-  // A stray count next to the right one («семь сценариев» beside «восемь сценариев») is a contradiction too.
-  const allowed = new Set([BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length].map(word));
+  // A stray count is a contradiction too: «семи сценариев», «7 сценариев», «два новых сценария».
+  // A number in words (any case) or digits before «сценари…» must be one of the route's numbers;
+  // «шага 1», «сброса», «новых» and «исходных» pin it to one of them.
+  const allowed = new Set([1, BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
+  const forms = Object.values(NUMBER_FORMS).flat().join('|');
+  const stray = new RegExp(`(?<![\\p{L}\\d])(${forms}|\\d+) (?:(\\p{L}+) )?сценари\\p{L}*( шага 1(?!\\d)| сброса)?`, 'giu');
   for (const file of authoredMarkdown(repo)) {
-    for (const m of flat(repo.read(file)).matchAll(/(?<![\p{L}])(\p{L}+) сценари/gu)) {
-      const w = m[1].toLowerCase();
-      if (Object.values(NUMBER_WORDS).concat(OTHER_NUMBER_WORDS).includes(w) && !allowed.has(w)) countProblems.push(`${file}: «${m[0]}» contradicts the 4, 5, 8 scenario route`);
+    for (const m of flat(repo.read(file)).replace(/\*/g, '').matchAll(stray)) {
+      const n = countOf(m[1]) ?? 0;
+      const adjective = (m[2] ?? '').toLowerCase();
+      const pinned = m[3]?.includes('шага 1')
+        ? step1
+        : m[3] || adjective.startsWith('нов')
+          ? RESET_SCENARIOS.length
+          : adjective.startsWith('исходн')
+            ? BASELINE_NAMES.length
+            : undefined;
+      if (pinned === undefined ? !allowed.has(n) : n !== pinned) countProblems.push(`${file}: «${m[0]}» contradicts the 4, 5, 8 scenario route`);
     }
   }
   add(report, 'scenario-counts', countProblems);

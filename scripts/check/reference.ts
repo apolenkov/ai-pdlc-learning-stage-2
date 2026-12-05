@@ -1,7 +1,7 @@
 // The solved step 1 and step 2 branches in the step 1 repository, compared with this kit.
 
 import { contractProblems, RESET_SCENARIOS, STEP1_NAME } from './contract.ts';
-import { flat, scenarioRows } from './markdown.ts';
+import { flat, scenarioRows, TABLE_HEADER } from './markdown.ts';
 import type { Row } from './types.ts';
 
 /**
@@ -34,7 +34,11 @@ export function checkReference(baseline: Row[], reset: string[], step1Md: string
     if (!/ошибок нет|ошибка очищена/.test(row.expected)) problems.push(`step 2 reference: «${row.name}» leaves an error on screen`);
     if (!/расч[её]т не выполняется/.test(row.expected)) problems.push(`step 2 reference: «${row.name}» does not rule out a calculation`);
   }
-  const rule = flat(step2Md).split('. ').find((s) => s.includes('«Сбросить»')) ?? '';
+  // The reset rule is a sentence of the prose above the scenario table, not a row that also names «Сбросить».
+  const lines = step2Md.split('\n');
+  const tableAt = lines.findIndex((line) => flat(line) === TABLE_HEADER);
+  const rules = flat(lines.slice(0, tableAt < 0 ? lines.length : tableAt).join('\n'));
+  const rule = rules.split('. ').find((s) => s.includes('«Сбросить»')) ?? '';
   if (!reset.every((v) => rule.includes(v))) problems.push('step 2 reference: the reset rule does not name all initial values');
   if (!/не запускает расчёт/.test(flat(step2Md))) problems.push('step 2 reference: the rule that reset does not calculate is missing');
   problems.push(...contractProblems(step2).map((p) => `step 2 reference: ${p}`));

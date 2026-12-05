@@ -10,7 +10,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { checkContent } from './check/content.ts';
 import { checkOnline, realNet } from './check/online.ts';
 import type { Repo } from './check/types.ts';
@@ -24,19 +24,27 @@ export type * from './check/types.ts';
 
 /** Tracked files of a checkout; outside Git (an unpacked archive) every file but .git and node_modules. */
 export function localRepo(root: string): Repo {
+  const git = (args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   let files: string[];
-  let slug = process.env.GITHUB_REPOSITORY ?? '';
   try {
-    files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-    const origin = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' });
-    slug ||= /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\s*$/.exec(origin)?.[1] ?? '';
+    files = git(['ls-files']).split('\n').filter(Boolean);
   } catch {
     files = readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((d) => d.isFile())
-      .map((d) => join(d.parentPath, d.name).slice(root.length + 1).split(sep).join('/'))
-      .filter((f) => !/^(\.git|node_modules)\//.test(f));
+      .map((d) => relative(root, join(d.parentPath, d.name)).split(sep).join('/'))
+      .filter((f) => !/(^|\/)(\.git|node_modules)\//.test(f));
   }
-  return { slug, files, read: (path) => readFileSync(join(root, path), 'utf8') };
+  // A clone without origin still lists only tracked files; the online checks then report the missing slug.
+  let slug = process.env.GITHUB_REPOSITORY ?? '';
+  if (!slug) {
+    try {
+      slug = /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\s*$/.exec(git(['remote', 'get-url', 'origin']))?.[1] ?? '';
+    } catch {
+      slug = '';
+    }
+  }
+  // Checkouts with CRLF line ends (Windows) are read as LF, like the files in Git.
+  return { slug, files, read: (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n') };
 }
 
 if (import.meta.main) {

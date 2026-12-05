@@ -2,7 +2,7 @@
 
 import type { Row } from './types.ts';
 
-const TABLE_HEADER = '| Сценарий | Вход | Ожидаемый результат |';
+export const TABLE_HEADER = '| Сценарий | Вход | Ожидаемый результат |';
 
 /** Collapses every kind of whitespace (including no-break spaces in amounts) and drops inline-code backticks. */
 export const flat = (text: string): string => text.replace(/`/g, '').replace(/\s+/g, ' ').trim();
@@ -30,14 +30,14 @@ function outsideFences(md: string): string[] {
   });
 }
 
-/** Targets of inline links, autolinks and reference definitions outside code. */
+/** Targets of inline links, autolinks and reference definitions outside code; footnotes (`[^1]: text`) are not links. */
 export function links(md: string): string[] {
   const text = outsideFences(md)
     .map((line) => line.replace(/`[^`]*`/g, ''))
     .join('\n');
   const inline = [...text.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)].map((m) => m[1]);
   const auto = [...text.matchAll(/<(https?:\/\/[^>\s]+)>/g)].map((m) => m[1]);
-  const defined = [...text.matchAll(/^ {0,3}\[[^\]]+\]:\s*<?([^>\s]+)>?/gm)].map((m) => m[1]);
+  const defined = [...text.matchAll(/^ {0,3}\[(?!\^)[^\]]+\]:\s*<?([^>\s]+)>?/gm)].map((m) => m[1]);
   return [...inline, ...auto, ...defined];
 }
 

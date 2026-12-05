@@ -16,7 +16,27 @@ export const RESET_SCENARIOS: readonly [name: string, precondition: RegExp][] = 
   ['Повторный сброс', /дважды|повторно/i],
 ];
 export const NUMBER_WORDS: Record<number, string> = { 3: 'три', 4: 'четыре', 5: 'пять', 8: 'восемь' };
-export const OTHER_NUMBER_WORDS = ['один', 'два', 'две', 'шесть', 'семь', 'девять', 'десять'];
+/** Case forms of the numbers a document may put before «сценари…»: «пять», «пяти», «пятью». */
+export const NUMBER_FORMS: Record<number, string[]> = {
+  1: ['один', 'одного', 'одному', 'одним', 'одном'],
+  2: ['два', 'две', 'двух', 'двум', 'двумя'],
+  3: ['три', 'трёх', 'трех', 'трём', 'трем', 'тремя'],
+  4: ['четыре', 'четырёх', 'четырех', 'четырём', 'четырем', 'четырьмя'],
+  5: ['пять', 'пяти', 'пятью'],
+  6: ['шесть', 'шести', 'шестью'],
+  7: ['семь', 'семи', 'семью'],
+  8: ['восемь', 'восьми', 'восемью'],
+  9: ['девять', 'девяти', 'девятью'],
+  10: ['десять', 'десяти', 'десятью'],
+};
+
+/** The number that digits or a number word in any case stand for; undefined for any other word. */
+export function countOf(token: string): number | undefined {
+  if (/^\d+$/.test(token)) return Number(token);
+  const word = token.toLowerCase();
+  const found = Object.entries(NUMBER_FORMS).find(([, forms]) => forms.includes(word));
+  return found ? Number(found[0]) : undefined;
+}
 
 /** `3 000 000 ₽; 16%; 240 месяцев` → [3000000, 16, 240]; undefined for inputs that are not three plain values. */
 export function plainInput(input: string): [amount: number, ratePct: number, months: number] | undefined {
@@ -26,7 +46,10 @@ export function plainInput(input: string): [amount: number, ratePct: number, mon
   return [value(m[1]), value(m[2]), value(m[3])];
 }
 
-/** Monthly annuity payment rounded to a rouble; a zero rate divides the amount evenly. */
+/**
+ * Monthly annuity payment rounded half up to a rouble, as the specification asks («округляется до целого рубля»);
+ * a zero rate divides the amount evenly. Floating point is enough here: the check compares whole roubles.
+ */
 export function annuityPayment(amount: number, yearlyRatePct: number, months: number): number {
   if (yearlyRatePct === 0) return Math.round(amount / months);
   const r = yearlyRatePct / 100 / 12;

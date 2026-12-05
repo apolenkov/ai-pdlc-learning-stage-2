@@ -26,10 +26,16 @@ export const realNet: Net = {
   },
   async heads(repoUrl, branches) {
     // No credential prompt: a missing or private repository fails at once instead of waiting for input.
-    const { stdout } = await run('git', ['ls-remote', '--heads', repoUrl, ...branches.map((b) => `refs/heads/${b}`)], {
-      timeout: 30_000,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-    });
+    // One retry: a network blip should not turn the weekly run red.
+    const args = ['ls-remote', '--heads', repoUrl, ...branches.map((b) => `refs/heads/${b}`)];
+    const options = { timeout: 30_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } };
+    const stdout = await run('git', args, options).then(
+      (r) => r.stdout,
+      async () => {
+        await new Promise((r) => setTimeout(r, 3_000));
+        return (await run('git', args, options)).stdout;
+      },
+    );
     const pairs = stdout.split('\n').filter(Boolean).map((line): [string, string] => {
       const [sha = '', ref = ''] = line.split('\t');
       return [ref.replace(/^refs\/heads\//, ''), sha];

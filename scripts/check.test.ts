@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
@@ -53,6 +56,29 @@ describe('markdown helpers', () => {
   it('reads inline, auto and reference links in prose but not in code', () => {
     const md = 'See [a](a.md) and <https://x.test/p>.\n`[b](b.md)`\n```\n[c](c.md)\n```\n[ref]: d.md';
     assert.deepEqual(links(md), ['a.md', 'https://x.test/p', 'd.md']);
+  });
+
+  it('does not take a footnote for a link definition', () => {
+    assert.deepEqual(links('Text[^1].\n\n[^1]: Пояснение к тексту.'), []);
+  });
+});
+
+describe('localRepo', () => {
+  it('walks the folder outside Git and lists only tracked files in a clone without origin', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kit-'));
+    try {
+      writeFileSync(join(dir, 'a.md'), 'one\r\ntwo');
+      mkdirSync(join(dir, 'drafts'));
+      writeFileSync(join(dir, 'drafts', 'note.md'), 'draft');
+      assert.deepEqual(localRepo(`${dir}/`).files.sort(), ['a.md', 'drafts/note.md']);
+      execFileSync('git', ['init', '-q'], { cwd: dir });
+      execFileSync('git', ['add', 'a.md'], { cwd: dir });
+      const repo = localRepo(dir);
+      assert.deepEqual(repo.files, ['a.md']);
+      assert.equal(repo.read('a.md'), 'one\ntwo');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -128,6 +154,24 @@ describe('checkContent', () => {
     assert.match(stray[0], /семь сценари/);
   });
 
+  it('catches a wrong count in any case form, in digits and next to a pinned context', () => {
+    const edits: [string, string, string][] = [
+      ['README.md', 'восьми сценариев', 'семи сценариев'],
+      ['review/request.md', 'три новых сценария', 'два новых сценария'],
+      ['.github/pull_request_template.md', 'пять сценариев шага 1', 'четыре сценария шага 1'],
+      ['AGENTS.md', 'три сценария сброса', '**4** сценария сброса'],
+    ];
+    for (const [file, from, to] of edits) {
+      const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(from, to); } }), 'scenario-counts');
+      assert.ok(problems.some((p) => p.includes('contradicts')), `${file}: ${to}`);
+    }
+    assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\nВсего 7 сценариев.\n` }), 'scenario-counts').length, 1);
+  });
+
+  it('accepts the one scenario that step 1 adds', () => {
+    assert.deepEqual(problemsOf(changed({ 'README.md': (s) => `${s}\nШаг 1 добавляет один сценарий.\n` }), 'scenario-counts'), []);
+  });
+
   it('rejects a lost rule on human approval', () => {
     assert.deepEqual(failing(changed({ 'AGENTS.md': (s) => s.replace('ИИ и автоматическая проверка одобрение не заменяют', '') })), ['human-approval']);
   });
@@ -157,13 +201,17 @@ describe('checkReference', () => {
     row('Повторный сброс', 'Нажать «Сбросить» дважды подряд', state),
   ];
   const closed = '\n\nДля данного упражнения открытых вопросов нет.';
-  const rule = 'Действие «Сбросить» возвращает сумму к 3 000 000 ₽, ставку к 16%, срок к 240 месяцам. Сброс не запускает расчёт автоматически.\n\n';
+  const rule = '### ПРАВИЛА\n\nДействие «Сбросить» возвращает сумму к 3 000 000 ₽, ставку к 16%, срок к 240 месяцам. Сброс не запускает расчёт автоматически.\n\n### СЦЕНАРИИ\n\n';
   const step1 = table([...base, step1Row]) + closed;
   const step2 = (rows = resets, text = rule) => text + table([...base, step1Row, ...rows]) + closed;
   const problems = (s1: string, s2: string) => checkReference(baseline, reset, s1, s2);
 
   it('accepts references that add one step 1 and three reset scenarios to the baseline', () => {
     assert.deepEqual(problems(step1, step2()), []);
+  });
+
+  it('reads the reset rule from the prose, not from a scenario row', () => {
+    assert.match(problems(step1, step2(resets, 'Сброс не запускает расчёт автоматически.\n\n')).join('\n'), /does not name all initial values/);
   });
 
   it('rejects each broken part of a reference', () => {
