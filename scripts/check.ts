@@ -254,7 +254,9 @@ const remoteHeads = (repoUrl: string, branches: string[]): string[] =>
     .filter(Boolean)
     .map((line) => line.split('\trefs/heads/')[1]);
 
-const GITHUB = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/(compare|blob)\/(.+))?$/;
+// Compare and blob links are checked by branch and raw file; other GitHub pages (Actions, Security) need a
+// login or a merged workflow, so for them the repository is checked.
+const GITHUB = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/(compare|blob)\/(.+)|\/.*)?$/;
 
 async function checkUrl(url: string): Promise<string | undefined> {
   const gh = GITHUB.exec(url.split('#')[0]);
