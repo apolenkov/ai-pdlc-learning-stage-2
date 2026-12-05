@@ -56,36 +56,27 @@ export function checkContent(repo: Repo): Report {
     ['README.md', `${word(BASELINE_NAMES.length)} исходных сценария`],
     ['README.md', `${word(step1)} сценариев шага 1`],
     ['transfer.md', `ровно ${word(step1)} сценариев`],
+    ...['review/request.md', '.github/pull_request_template.md'].map((f): [string, string] => [f, `${word(step1)} сценариев шага 1`]),
+    ['review/request.md', `${word(RESET_SCENARIOS.length)} новых сценария`],
     ['AGENTS.md', `${word(RESET_SCENARIOS.length)} сценария сброса`],
     ...['README.md', 'review/request.md', '.github/pull_request_template.md', 'ai/request.md'].map(
       (f): [string, string] => [f, `${word(step2)} сценариев`],
     ),
   ];
   const countProblems = counts.filter(([f, p]) => !has(f, p)).map(([f, p]) => `${f}: «${p}» is missing`);
-  // A stray count is a contradiction too: «семи сценариев», «7 сценариев», «два новых сценария».
-  // A number in words (any case) or digits right before «сценари…», or before an adjective and «сценари…»,
-  // must be one of the route's numbers; «шага 1», «сброса», «новых» and «исходных» pin it to one of them.
-  // A step number («шаг 2») is not a count, and «один» is always fine: step 1 adds one scenario.
-  const allowed = new Set([BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
+  // A number the route does not have is a contradiction: «семь сценариев», «7 сценариев», «семью новыми сценариями».
+  // One and two stay allowed: «один из сценариев», «первые два сценария сброса» count a part, not a total.
+  // A digit after a step word («шаг 2», «шагах 1 и 2») is a step number, and «сценарии» never follows a count.
+  const allowed = new Set([1, 2, BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
   const forms = Object.values(NUMBER_FORMS).flat().join('|');
-  const adjectiveForm = '\\p{L}+(?:ых|их|ый|ий|ой|ая|ое|ые|ие|ую|ого|его|ому|ему|ым|им)';
+  const adjectiveForm = '\\p{L}+(?:ых|их|ыми|ими|ый|ий|ой|ая|ое|ые|ие|ую|ого|его|ому|ему|ым|им)';
   const stray = new RegExp(
-    `(?<![\\p{L}\\d])(?<!шаг\\p{L}* )(${forms}|\\d+) (?:(${adjectiveForm}) )?сценари\\p{L}*( шага 1(?!\\d)| сброса)?`,
+    `(?<![\\p{L}\\d])(${forms}|(?<!шаг\\p{L}*[\\d\\s,и]*)\\d+) (?:${adjectiveForm} )?сценари(?:й|я|ев|ям|ями|ях)(?!\\p{L})`,
     'giu',
   );
   for (const file of authoredMarkdown(repo)) {
     for (const m of flat(repo.read(file)).replace(/[*_]/g, '').matchAll(stray)) {
-      const n = countOf(m[1]) ?? 0;
-      if (n === 1) continue;
-      const adjective = (m[2] ?? '').toLowerCase();
-      const pinned = m[3]?.includes('шага 1')
-        ? step1
-        : m[3] || adjective.startsWith('нов')
-          ? RESET_SCENARIOS.length
-          : adjective.startsWith('исходн')
-            ? BASELINE_NAMES.length
-            : undefined;
-      if (pinned === undefined ? !allowed.has(n) : n !== pinned) countProblems.push(`${file}: «${m[0]}» contradicts the 4, 5, 8 scenario route`);
+      if (!allowed.has(countOf(m[1]) ?? 0)) countProblems.push(`${file}: «${m[0]}» contradicts the 4, 5, 8 scenario route`);
     }
   }
   add(report, 'scenario-counts', countProblems);

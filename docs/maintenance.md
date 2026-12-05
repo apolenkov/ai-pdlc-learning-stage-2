@@ -13,7 +13,7 @@
 | `baseline-state` | в `main` попали правило шага 1, сброс шага 2, ответ на открытый вопрос, папка `intents/` или SHA в `transfer.md` | `specification.md`, `transfer.md` |
 | `reset-values` | значения сброса расходятся с первым сценарием; README не называет три сценария сброса | README, `request-and-answers.md`, пример, `review/request.md`, шаблон PR, `ai/request.md` |
 | `repeat-reset` | пропало правило повторного сброса | README, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
-| `scenario-counts` | пропало или противоречит число сценариев по шагам: четыре, пять, восемь, из них три сценария сброса | README, `transfer.md`, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md`. Во всех Markdown-файлах, кроме навыков OpenSpec, ищет лишнее число перед `сценари…`: словом в любом падеже или цифрами. Для сценариев шага 1, сброса, новых и исходных число своё. Номер шага и слово один не считаются |
+| `scenario-counts` | пропало или противоречит число сценариев по шагам: четыре, пять, восемь, из них три сценария сброса | README, `transfer.md`, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md`. Во всех Markdown-файлах, кроме навыков OpenSpec, ищет число сценариев, которого в маршруте нет: шесть, семь, девять или десять словом в любом падеже либо такое число цифрами. Один и два допустимы, ими считают часть сценариев |
 | `human-approval` | пропало правило, что автоматическая проверка и ИИ одобрение не заменяют | README, `AGENTS.md`, `review/request.md`, `ai/request.md` |
 | `local-links` | ссылка или якорь ведут на несуществующий файл или заголовок | все Markdown-файлы |
 | `external-links`, с `--online` | страница курса или якорь на ней не открываются; нет веток compare, файла blob или workflow значка | все Markdown-файлы |

@@ -158,7 +158,7 @@ describe('checkContent', () => {
     assert.match(stray[0], /семь сценари/);
   });
 
-  it('catches a wrong count in any case form, in digits and next to a pinned context', () => {
+  it('catches a count the route does not have and a changed canonical phrase', () => {
     const edits: [string, string, string][] = [
       ['README.md', 'восьми сценариев', 'семи сценариев'],
       ['review/request.md', 'три новых сценария', 'два новых сценария'],
@@ -166,10 +166,11 @@ describe('checkContent', () => {
       ['AGENTS.md', 'три сценария сброса', '**4** сценария сброса'],
     ];
     for (const [file, from, to] of edits) {
-      const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(from, to); } }), 'scenario-counts');
-      assert.ok(problems.some((p) => p.includes('contradicts')), `${file}: ${to}`);
+      const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(new RegExp(from.replace(/[*]/g, '\\*'), 'gi'), to); } }), 'scenario-counts');
+      assert.ok(problems.length > 0, `${file}: ${to}`);
     }
-    assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\nВсего 7 сценариев.\n` }), 'scenario-counts').length, 1);
+    for (const text of ['Всего 7 сценариев.', 'После этого шага семь сценариев.', 'Договор ограничен семью новыми сценариями.', 'Итого _7_ сценариев.'])
+      assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\n${text}\n` }), 'scenario-counts').length, 1, text);
   });
 
   it('accepts ordinary sentences about scenarios and step numbers', () => {
@@ -180,9 +181,13 @@ describe('checkContent', () => {
       'Повторный сброс: один из сценариев сброса.',
       'На шаге 2 три сценария сброса.',
       'На шаге 2 сценарии сброса добавляются в конец таблицы.',
+      'На шагах 1 и 2 сценарии проверяют вручную.',
+      'Первые два сценария сброса проверяют значения.',
+      'В двух сценариях сброса форма показывает результат.',
+      'В строках 6–8 сценарии сброса.',
+      'Шаги 1 и 2 добавляют четыре новых сценария.',
     ];
     for (const text of fine) assert.deepEqual(problemsOf(changed({ 'README.md': (s) => `${s}\n${text}\n` }), 'scenario-counts'), [], text);
-    assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\nИтого _7_ сценариев.\n` }), 'scenario-counts').length, 1);
   });
 
   it('rejects a lost rule on human approval', () => {
