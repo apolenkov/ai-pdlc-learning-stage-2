@@ -21,7 +21,7 @@ git diff course/your_login/stage-1-error-result...HEAD --check
 git diff course/your_login/stage-1-error-result...HEAD -- specification.md transfer.md
 ```
 
-Запишите фактический результат. Программа, Node.js и OpenSpec на этой ступени не запускались.
+Запишите фактический результат. Программа, Node.js и OpenSpec на этом шаге не запускались.
 
 ## Одобрение по текущему diff
 

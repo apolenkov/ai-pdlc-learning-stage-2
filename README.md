@@ -2,9 +2,11 @@
 
 [![check](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml)
 
-<details><summary>In English</summary>
+**In English.** This is the late-start kit for step 2 of the course [AI PDLC Learning](https://github.com/apolenkov/ai-pdlc-learning), the main repository of the course. The course teaches analysts to turn a business request into reviewed requirements in Git, working alongside AI agents, and is taught in Russian.
 
-This is the late-start kit for step 2 of the course [AI PDLC Learning](https://github.com/apolenkov/ai-pdlc-learning). The course teaches analysts to turn a business request into reviewed requirements in Git, working alongside AI agents, and is taught in Russian. A learner who skipped step 1 restores its result here. Then they specify a form-reset requirement in a personal branch, and the product owner approves it in a pull request. The exercise is a credit-calculator specification: its four baseline scenarios grow to five in step 1 and to eight in step 2.
+<details><summary>More in English</summary>
+
+A learner who skipped step 1 restores its result here. Then they specify a form-reset requirement in a personal branch, and the product owner approves it in a pull request. The exercise is a credit-calculator specification: its four baseline scenarios grow to five in step 1 and to eight in step 2.
 
 AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material for the learner's agent, not traces of how the kit was written.
 
