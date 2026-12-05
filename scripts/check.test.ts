@@ -151,7 +151,7 @@ describe('checkContent', () => {
     assert.deepEqual(failing(changed({ 'AGENTS.md': (s) => s.replace('не показывает ошибку', 'показывает ошибку') })), ['repeat-reset']);
   });
 
-  it('rejects a changed number in each phrase with a scenario count', () => {
+  it('rejects a document where every copy of a counted phrase has another number', () => {
     assert.deepEqual(failing(changed({ 'review/request.md': (s) => s.replaceAll('восемь сценариев', 'семь сценариев') })), ['scenario-counts']);
     const edits: [string, string, string][] = [
       ['review/request.md', 'три новых сценария', 'два новых сценария'],

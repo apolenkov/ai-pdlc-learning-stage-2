@@ -13,7 +13,7 @@
 | `baseline-state` | в `main` попали правило шага 1, сброс шага 2, ответ на открытый вопрос, папка `intents/` или SHA в `transfer.md` | `specification.md`, `transfer.md` |
 | `reset-values` | значения сброса расходятся с первым сценарием; README не называет три сценария сброса | README, `request-and-answers.md`, пример, `review/request.md`, шаблон PR, `ai/request.md` |
 | `repeat-reset` | пропало правило повторного сброса | README, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
-| `scenario-counts` | пропала или изменилась фраза с числом сценариев по шагам: четыре, пять, восемь, из них три сценария сброса | README, `transfer.md`, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
+| `scenario-counts` | пропала фраза с числом сценариев по шагам, то есть в документе не осталось ни одного её вхождения: четыре, пять, восемь, из них три сценария сброса | README, `transfer.md`, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
 | `human-approval` | пропало правило, что автоматическая проверка и ИИ одобрение не заменяют | README, `AGENTS.md`, `review/request.md`, `ai/request.md` |
 | `local-links` | ссылка или якорь ведут на несуществующий файл или заголовок | все Markdown-файлы |
 | `external-links`, с `--online` | страница курса или якорь на ней не открываются; нет веток compare, файла blob или workflow значка | все Markdown-файлы |

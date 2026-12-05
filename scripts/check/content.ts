@@ -63,7 +63,7 @@ export function checkContent(repo: Repo): Report {
       (f): [string, string] => [f, `${word(step2)} сценариев`],
     ),
   ];
-  // Each document must keep its phrase with the number; a changed number removes the phrase.
+  // Each document must keep its phrase with the number at least once; a number changed in every copy removes it.
   const countProblems = counts.filter(([f, p]) => !has(f, p)).map(([f, p]) => `${f}: «${p}» is missing`);
   add(report, 'scenario-counts', countProblems);
 
