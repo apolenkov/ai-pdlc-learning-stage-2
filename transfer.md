@@ -4,7 +4,7 @@
 - Исходная ветка эталона: `main`
 - Полный SHA исходного baseline: `<40 символов из git rev-parse origin/main>`
 - Исходный путь: `specification.md`
-- Личная ветка шага 1: `course/your_login/stage-1-error-result`
+- Личная ветка шага 1: `course/your_login/stage-1-error-result` (замените `your_login` своим логином)
 
 ## Проверка шага 1 перед переходом к шагу 2
 

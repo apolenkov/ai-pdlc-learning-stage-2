@@ -8,7 +8,7 @@
 
 A learner who skipped step 1 restores its result here. Then they specify a form-reset requirement in a personal branch, and the product owner approves it in a pull request. The exercise is a credit-calculator specification: its four baseline scenarios grow to five in step 1 and to eight in step 2.
 
-AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material for the learner's agent, not traces of how the kit was written.
+AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material: the learner's agent reads them while doing the steps.
 
 The kit is Markdown only. [`scripts/check.ts`](scripts/check.ts) runs on Node.js 26 with no dependencies and is type-checked in CI. It verifies the baseline contract and its payments, keeps the facts repeated across learner documents equal, and checks the links between course steps, including the solved branches in `ai-pdlc-learning-stage-1`. See [docs/maintenance.md](docs/maintenance.md).
 

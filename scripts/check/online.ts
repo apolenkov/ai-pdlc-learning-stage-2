@@ -88,7 +88,9 @@ export async function checkOnline(repo: Repo, net: Net): Promise<{ report: Repor
   const notes: string[] = [];
   const urls = [...new Set(authoredMarkdown(repo).flatMap((f) => links(repo.read(f))).filter((t) => /^https?:/.test(t)))];
   const results = await Promise.all(urls.map((url) => checkUrl(url, repo, net).catch((error: Error) => `${url}: ${error.message}`)));
-  add(report, 'external-links', results.filter((r): r is string => r !== undefined));
+  // Without the slug a link to this repository's workflow cannot be told from a foreign one, so say so.
+  const unknown = repo.slug ? [] : ['this repository is unknown: set GITHUB_REPOSITORY or an origin remote on GitHub'];
+  add(report, 'external-links', [...unknown, ...results.filter((r): r is string => r !== undefined)]);
 
   // Follow the compare link the README shows the learner, so the check and the course point at the same branches.
   const compare = links(repo.read('README.md')).map((u) => GITHUB.exec(u)).find((m) => m?.[3] === 'compare');

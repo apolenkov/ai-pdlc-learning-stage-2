@@ -66,6 +66,9 @@ describe('markdown helpers', () => {
 describe('localRepo', () => {
   it('walks the folder outside Git and lists only tracked files in a clone without origin', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kit-'));
+    // A git hook sets GIT_DIR and friends; they would point git at the outer repository.
+    const saved = Object.entries(process.env).filter(([key]) => key.startsWith('GIT_'));
+    for (const [key] of saved) delete process.env[key];
     try {
       writeFileSync(join(dir, 'a.md'), 'one\r\ntwo');
       mkdirSync(join(dir, 'drafts'));
@@ -77,6 +80,7 @@ describe('localRepo', () => {
       assert.deepEqual(repo.files, ['a.md']);
       assert.equal(repo.read('a.md'), 'one\ntwo');
     } finally {
+      Object.assign(process.env, Object.fromEntries(saved));
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -168,8 +172,17 @@ describe('checkContent', () => {
     assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\nВсего 7 сценариев.\n` }), 'scenario-counts').length, 1);
   });
 
-  it('accepts the one scenario that step 1 adds', () => {
-    assert.deepEqual(problemsOf(changed({ 'README.md': (s) => `${s}\nШаг 1 добавляет один сценарий.\n` }), 'scenario-counts'), []);
+  it('accepts ordinary sentences about scenarios and step numbers', () => {
+    const fine = [
+      'Шаг 1 добавляет один сценарий.',
+      'Шаг 1 добавляет один новый сценарий.',
+      'Один из сценариев шага 1 проверяет ошибку срока.',
+      'Повторный сброс: один из сценариев сброса.',
+      'На шаге 2 три сценария сброса.',
+      'На шаге 2 сценарии сброса добавляются в конец таблицы.',
+    ];
+    for (const text of fine) assert.deepEqual(problemsOf(changed({ 'README.md': (s) => `${s}\n${text}\n` }), 'scenario-counts'), [], text);
+    assert.equal(problemsOf(changed({ 'README.md': (s) => `${s}\nИтого _7_ сценариев.\n` }), 'scenario-counts').length, 1);
   });
 
   it('rejects a lost rule on human approval', () => {
@@ -208,6 +221,10 @@ describe('checkReference', () => {
 
   it('accepts references that add one step 1 and three reset scenarios to the baseline', () => {
     assert.deepEqual(problems(step1, step2()), []);
+  });
+
+  it('finds the reset rule after another sentence that names the button', () => {
+    assert.deepEqual(problems(step1, step2(resets, rule.replace('Действие', 'Форма содержит кнопку «Сбросить». Действие'))), []);
   });
 
   it('reads the reset rule from the prose, not from a scenario row', () => {
@@ -283,5 +300,11 @@ describe('online checks with a fake network', () => {
     assert.ok(requested.includes(`https://raw.githubusercontent.com/o/r/${'1'.repeat(40)}/specification.md`));
     assert.match(notes[0], /course\/example\/one@1{40}, course\/example\/two@2{40}/);
     assert.match((report.get('step1-reference') ?? [])[0], /HTTP 404 \/ 404/);
+  });
+
+  it('says when it cannot tell which repository it checks', async () => {
+    const kit = { ...changed({ 'README.md': () => '', 'ai/request.md': () => '', 'review/request.md': () => '' }), slug: '' };
+    const { report } = await checkOnline(kit, net);
+    assert.ok((report.get('external-links') ?? []).some((p) => /repository is unknown/.test(p)));
   });
 });

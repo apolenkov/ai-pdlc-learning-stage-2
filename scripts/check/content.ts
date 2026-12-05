@@ -63,14 +63,20 @@ export function checkContent(repo: Repo): Report {
   ];
   const countProblems = counts.filter(([f, p]) => !has(f, p)).map(([f, p]) => `${f}: «${p}» is missing`);
   // A stray count is a contradiction too: «семи сценариев», «7 сценариев», «два новых сценария».
-  // A number in words (any case) or digits before «сценари…» must be one of the route's numbers;
-  // «шага 1», «сброса», «новых» and «исходных» pin it to one of them.
-  const allowed = new Set([1, BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
+  // A number in words (any case) or digits right before «сценари…», or before an adjective and «сценари…»,
+  // must be one of the route's numbers; «шага 1», «сброса», «новых» and «исходных» pin it to one of them.
+  // A step number («шаг 2») is not a count, and «один» is always fine: step 1 adds one scenario.
+  const allowed = new Set([BASELINE_NAMES.length, step1, step2, RESET_SCENARIOS.length]);
   const forms = Object.values(NUMBER_FORMS).flat().join('|');
-  const stray = new RegExp(`(?<![\\p{L}\\d])(${forms}|\\d+) (?:(\\p{L}+) )?сценари\\p{L}*( шага 1(?!\\d)| сброса)?`, 'giu');
+  const adjectiveForm = '\\p{L}+(?:ых|их|ый|ий|ой|ая|ое|ые|ие|ую|ого|его|ому|ему|ым|им)';
+  const stray = new RegExp(
+    `(?<![\\p{L}\\d])(?<!шаг\\p{L}* )(${forms}|\\d+) (?:(${adjectiveForm}) )?сценари\\p{L}*( шага 1(?!\\d)| сброса)?`,
+    'giu',
+  );
   for (const file of authoredMarkdown(repo)) {
-    for (const m of flat(repo.read(file)).replace(/\*/g, '').matchAll(stray)) {
+    for (const m of flat(repo.read(file)).replace(/[*_]/g, '').matchAll(stray)) {
       const n = countOf(m[1]) ?? 0;
+      if (n === 1) continue;
       const adjective = (m[2] ?? '').toLowerCase();
       const pinned = m[3]?.includes('шага 1')
         ? step1

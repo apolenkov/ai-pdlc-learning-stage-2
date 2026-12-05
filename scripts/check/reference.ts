@@ -38,8 +38,8 @@ export function checkReference(baseline: Row[], reset: string[], step1Md: string
   const lines = step2Md.split('\n');
   const tableAt = lines.findIndex((line) => flat(line) === TABLE_HEADER);
   const rules = flat(lines.slice(0, tableAt < 0 ? lines.length : tableAt).join('\n'));
-  const rule = rules.split('. ').find((s) => s.includes('«Сбросить»')) ?? '';
-  if (!reset.every((v) => rule.includes(v))) problems.push('step 2 reference: the reset rule does not name all initial values');
+  const named = rules.split('. ').some((s) => s.includes('«Сбросить»') && reset.every((v) => s.includes(v)));
+  if (!named) problems.push('step 2 reference: the reset rule does not name all initial values');
   if (!/не запускает расчёт/.test(flat(step2Md))) problems.push('step 2 reference: the rule that reset does not calculate is missing');
   problems.push(...contractProblems(step2).map((p) => `step 2 reference: ${p}`));
   for (const [label, md] of [['step 1', step1Md], ['step 2', step2Md]]) {
