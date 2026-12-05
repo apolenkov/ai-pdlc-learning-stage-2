@@ -1,0 +1,19 @@
+{
+  // Type-checks scripts/*.ts in CI only (npm install of pinned typescript and @types/node there).
+  // Node.js runs the files directly by stripping types, so only erasable syntax is allowed.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}
