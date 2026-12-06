@@ -156,6 +156,17 @@ git switch -c course/your_login/stage-3-reset-years course/your_login/stage-2-re
 
 </details>
 
+## Как сделан этот комплект
+
+Часть коммитов написана вместе с агентами. На коммите `22c8f17` (2026-12-04) 8 из 31 коммита в `main` несут трейлер `Co-Authored-By` агента: 6 Claude и 2 Devin. Автор в git у всех 31 коммита: владелец репозитория, агенты указаны только трейлером. Трейлер показывает участие, а не долю текста, поэтому долю раздел не называет.
+
+С 2026-11-30 каждое изменение приходит через pull request (3 из 3 коммитов первой линии `main` на `22c8f17`), слияния идут с аккаунта владельца. Часть более ранних коммитов попала в `main` напрямую.
+
+Решения курса записаны как ADR в [репозитории курса](https://github.com/apolenkov/ai-pdlc-learning/tree/main/docs/decisions). На этот комплект влияют два:
+
+- [Граница открытого и закрытого материала](https://github.com/apolenkov/ai-pdlc-learning/blob/main/docs/decisions/2026-10-10-open-learning-public-boundary.md): учебный материал публикуется открыто, командные материалы живут в закрытом репозитории.
+- [Архитектора зовут по признаку](https://github.com/apolenkov/ai-pdlc-learning/blob/main/docs/decisions/2026-10-16-architect-review-by-signal.md): правило описано в [`AGENTS.md`](AGENTS.md). Архитектора приглашают через `@`, если изменение затрагивает данные, интеграции, безопасность или производительность либо возник спор.
+
 ## Основные страницы курса
 
 - [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html)
