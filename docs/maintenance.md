@@ -15,7 +15,7 @@
 | `repeat-reset` | пропало правило повторного сброса | README, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
 | `scenario-counts` | пропала фраза с числом сценариев по шагам, то есть в документе не осталось ни одного её вхождения: четыре, пять, восемь, из них три сценария сброса | README, `transfer.md`, `AGENTS.md`, `review/request.md`, шаблон PR, `ai/request.md` |
 | `human-approval` | пропало правило, что автоматическая проверка и ИИ одобрение не заменяют | README, `AGENTS.md`, `review/request.md`, `ai/request.md` |
-| `old-step-labels` | в документе вернулась старая метка шага R1–R4 вместо «шаг N» | все Markdown-файлы |
+| `old-step-labels` | в документе вернулась метка шага из прежнего маршрута (буква R и цифра от 1 до 4) вместо «шаг N» | все Markdown-файлы |
 | `local-links` | ссылка или якорь ведут на несуществующий файл или заголовок | все Markdown-файлы |
 | `external-links`, с `--online` | страница курса или якорь на ней не открываются; нет веток compare, файла blob или workflow значка | все Markdown-файлы |
 | `step1-reference`, с `--online` | разобранные ветки шагов 1 и 2 в `ai-pdlc-learning-stage-1` расходятся с исходными сценариями или с тремя сценариями сброса | ветки `course/example/*` по SHA из вывода |
