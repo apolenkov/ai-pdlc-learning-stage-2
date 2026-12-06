@@ -10,7 +10,11 @@ A learner who skipped step 1 restores its result here. Then they specify a form-
 
 AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material: the learner's agent reads them while doing the steps.
 
-The kit is Markdown only. [`scripts/check.ts`](scripts/check.ts) runs on Node.js 26 with no dependencies and is type-checked in CI. It verifies the baseline contract and its payments, keeps the facts repeated across learner documents equal, and checks the links between course steps, including the solved branches in `ai-pdlc-learning-stage-1`. See [docs/maintenance.md](docs/maintenance.md).
+The kit is Markdown only. What keeps its documents consistent is [`scripts/check.ts`](scripts/check.ts): it runs on Node.js 26 without runtime dependencies, and only its type check installs two packages, pinned in a lockfile. Learner documents are read one at a time, so some facts repeat on purpose and the check keeps the copies equal.
+
+The tests break one spot of an in-memory copy of the kit and expect the matching check to fail; the network is faked. A scheme of the checks and of CI is in [docs/maintenance.md](docs/maintenance.md).
+
+The OpenSpec skills in `.agents/skills/` are MIT-licensed by Fission AI, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 </details>
 
@@ -41,7 +45,7 @@ Git нужен не ради ещё одной папки: он сохраняе
 
 В VS Code вызовите **Git: Clone Repository** (палитра команд или кнопка на стартовом экране), вставьте скопированный HTTPS-адрес своего fork и выберите папку учебных проектов. Откройте клонированную папку: она останется рабочей на шагах 1–3, новый clone на следующих шагах не нужен. В терминале: `git clone https://github.com/your_login/ai-pdlc-learning-stage-2.git` — вместо `your_login` подставьте свой логин; в GitLab возьмите адрес проекта, созданного импортом.
 
-В этом checkout `origin` — ваш fork: личные ветки отправляются туда кнопкой **Publish Branch** (или **Push**) в VS Code. Второй remote для учебного маршрута не нужен. Не отправляйте решение в `main` и не обходите её защиту. Одобрение по текущему diff даёт владелец продукта: он нажимает Approve. Аналитик и техлид оставляют замечания в PR. Архитектора приглашают через @, если изменение затрагивает данные, интеграции, безопасность или производительность, либо при споре: он пишет замечания (и `design.md`), но одобряет по-прежнему владелец продукта. После одобрения учебный PR можно смёржить только в личную base-ветку внутри своего fork. Для повторного прохождения добавьте одинаковый суффикс ко всем личным веткам.
+В этом checkout `origin` — ваш fork: личные ветки отправляются туда кнопкой **Publish Branch** (или **Push**) в VS Code. Второй remote для учебного маршрута не нужен. Не отправляйте решение в `main` и не обходите её защиту. Кто одобряет PR и когда приглашать архитектора, описано [ниже](#получите-одобрение-по-текущему-diff). После одобрения учебный PR можно смёржить только в личную base-ветку внутри своего fork. Для повторного прохождения добавьте одинаковый суффикс ко всем личным веткам.
 
 Если дерево уже содержит неожиданные правки или нужное имя ветки занято, остановитесь и уточните папку/имя. Ничего не сбрасывайте и не используйте force push. Проверка дерева в терминале: `git status --short --branch`
 
