@@ -16,11 +16,14 @@ export const RESET_SCENARIOS: readonly [name: string, precondition: RegExp][] = 
   ['Повторный сброс', /дважды|повторно/i],
 ];
 export const NUMBER_WORDS: Record<number, string> = { 3: 'три', 4: 'четыре', 5: 'пять', 8: 'восемь' };
-/** `3 000 000 ₽; 16%; 240 месяцев` → [3000000, 16, 240]; undefined for inputs that are not three plain values. */
+/**
+ * `3 000 000 ₽; 16%; 240 месяцев` → [3000000, 16, 240]; undefined for inputs that are not three plain values.
+ * A leading minus (`-` or `−`) is read, so the negative inputs the specification rejects can be checked too.
+ */
 export function plainInput(input: string): [amount: number, ratePct: number, months: number] | undefined {
-  const m = /^([\d ]+(?:,\d+)?) ₽; ([\d ]+(?:,\d+)?)%; ([\d ]+(?:,\d+)?) месяц\p{L}*$/u.exec(flat(input));
+  const m = /^([-−]?[\d ]+(?:,\d+)?) ₽; ([-−]?[\d ]+(?:,\d+)?)%; ([-−]?[\d ]+(?:,\d+)?) месяц\p{L}*$/u.exec(flat(input));
   if (!m) return undefined;
-  const value = (text: string) => Number(text.replace(/ /g, '').replace(',', '.'));
+  const value = (text: string) => Number(text.replace(/ /g, '').replace(',', '.').replace('−', '-'));
   return [value(m[1]), value(m[2]), value(m[3])];
 }
 
@@ -45,7 +48,7 @@ export function contractProblems(rows: Row[]): string[] {
     if (!input) continue;
     const [amount, rate, months] = input;
     const valid = amount > 0 && rate >= 0 && Number.isInteger(months) && months > 0;
-    const paid = /платёж ([\d ]+) ₽$/.exec(row.expected);
+    const paid = /плат[её]ж ([\d ]+) ₽$/.exec(row.expected);
     if (valid && !paid) problems.push(`«${row.name}»: the input is valid, but no payment is expected`);
     if (!valid && (paid || !/ошибк/i.test(row.expected))) problems.push(`«${row.name}»: the input is invalid, but no error is expected`);
     if (valid && paid) {

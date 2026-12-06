@@ -17,7 +17,9 @@ permissions:
 
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push cancels the older run of a pull request. On main a running check is never cancelled;
+  # only a run still waiting in the queue is replaced by the newest one.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   kit:
@@ -32,11 +34,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '26'
-      # The check runs on plain Node.js; tsc and the Node.js types are installed here only, pinned.
+      # The check runs on plain Node.js. Only the type check needs packages; they come from
+      # scripts/package-lock.json with integrity hashes, without install scripts.
       - name: Type-check
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@7.0.2 @types/node@26.6.11
-          npx --no-install tsc -p scripts
+          npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
+          npm exec --prefix scripts --no -- tsc -p scripts
       - name: Tests (each breaks one spot in a copy of the kit; the network is faked)
         run: node --test scripts/check.test.ts
       - name: Content (baseline contract, facts shared by the step documents, local links)
