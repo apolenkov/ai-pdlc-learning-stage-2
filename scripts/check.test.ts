@@ -95,17 +95,23 @@ describe('contract arithmetic', () => {
   it('reads only plain three-value inputs', () => {
     assert.deepEqual(plainInput('120 000 ₽; 0%; 1,5 месяца'), [120_000, 0, 1.5]);
     assert.equal(plainInput('Сначала 120 000 ₽; 0%; 12 месяцев, затем 1,5 месяца'), undefined);
+    assert.deepEqual(plainInput('-1 000 ₽; −5%; 12 месяцев'), [-1000, -5, 12]);
   });
 
   it('expects a payment for a valid input and an error for an invalid one', () => {
     const rows: Row[] = [
       { name: 'a', input: '120 000 ₽; 0%; 12 месяцев', expected: 'Ежемесячный платеж 10 000 ₽' },
-      { name: 'b', input: '0 ₽; 16%; 240 месяцев', expected: 'Ежемесячный платёж 0 ₽' },
-      { name: 'c', input: '120 000 ₽; 0%; 1,5 месяца', expected: 'Ошибка срока' },
+      { name: 'b', input: '120 000 ₽; 0%; 12 месяцев', expected: 'Ошибка суммы' },
+      { name: 'c', input: '0 ₽; 16%; 240 месяцев', expected: 'Ежемесячный платёж 0 ₽' },
+      { name: 'd', input: '120 000 ₽; 0%; 1,5 месяца', expected: 'Ошибка срока' },
+      { name: 'e', input: '120 000 ₽; −1%; 12 месяцев', expected: 'Ежемесячный платёж 10 000 ₽' },
+      { name: 'f', input: '-5 ₽; 16%; 240 месяцев', expected: 'Ошибка суммы' },
     ];
+    // «платеж» without ё is still a payment, so «a» passes; «b» to «e» break the rules, «d» and «f» do not.
     assert.deepEqual(contractProblems(rows), [
-      '«a»: the input is valid, but no payment is expected',
-      '«b»: the input is invalid, but no error is expected',
+      '«b»: the input is valid, but no payment is expected',
+      '«c»: the input is invalid, but no error is expected',
+      '«e»: the input is invalid, but no error is expected',
     ]);
   });
 
@@ -162,6 +168,11 @@ describe('checkContent', () => {
       const problems = problemsOf(changed({ [file]: (s) => { assert.ok(s.includes(from), `${file} has «${from}»`); return s.replace(new RegExp(from, 'gi'), to); } }), 'scenario-counts');
       assert.ok(problems.length > 0, `${file}: ${to}`);
     }
+  });
+
+  it('rejects an old step label in a learner document', () => {
+    assert.deepEqual(failing(changed({ 'README.md': (s) => `${s}\nПродолжайте на R2.\n` })), ['old-step-labels']);
+    assert.deepEqual(failing(changed({ 'README.md': (s) => `${s}\nВерсия R10 и CR1 не метки шагов.\n` })), []);
   });
 
   it('rejects a lost rule on human approval', () => {
