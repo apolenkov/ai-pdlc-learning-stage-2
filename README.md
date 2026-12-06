@@ -1,5 +1,19 @@
 # Шаг 2. Проверяем и согласуем: поздний старт
 
+[![check](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml)
+
+**In English.** This is the late-start kit for step 2 of the course [AI PDLC Learning](https://github.com/apolenkov/ai-pdlc-learning), the main repository of the course. The course teaches analysts to turn a business request into reviewed requirements in Git, working alongside AI agents, and is taught in Russian.
+
+<details><summary>More in English</summary>
+
+A learner who skipped step 1 restores its result here. Then they specify a form-reset requirement in a personal branch, and the product owner approves it in a pull request. The exercise is a credit-calculator specification: its four baseline scenarios grow to five in step 1 and to eight in step 2.
+
+AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material: the learner's agent reads them while doing the steps.
+
+The kit is Markdown only. [`scripts/check.ts`](scripts/check.ts) runs on Node.js 26 with no dependencies and is type-checked in CI. It verifies the baseline contract and its payments, keeps the facts repeated across learner documents equal, and checks the links between course steps, including the solved branches in `ai-pdlc-learning-stage-1`. See [docs/maintenance.md](docs/maintenance.md).
+
+</details>
+
 Репозиторий для тех, кто пришёл на шаг 2 без результата шага 1: здесь сначала восстанавливается результат шага 1, затем добавляется требование сброса формы. Место в маршруте: шаг 1 «Требования в Git» → шаг 2 «Проверяем и согласуем» → шаг 3 «Изменение в OpenSpec».
 
 ![Исходные значения после сброса формы и три сценария в сравнении веток](docs/media/demo.gif)
@@ -201,3 +215,7 @@ sed -n '1,240p' docs/developer-handoff.md
 ```
 
 Если SHA недоступен, дерево грязное или файлы не совпадают с передачей, остановитесь. Переход к Change, Apply и коду требует отдельного разрешения.
+
+## Сопровождение эталона
+
+Проверки эталона и их запуск описаны в [docs/maintenance.md](docs/maintenance.md). Ученику они не нужны. Об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).
