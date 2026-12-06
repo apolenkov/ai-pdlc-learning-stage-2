@@ -107,7 +107,7 @@ describe('contract arithmetic', () => {
       { name: 'e', input: '120 000 ₽; −1%; 12 месяцев', expected: 'Ежемесячный платёж 10 000 ₽' },
       { name: 'f', input: '-5 ₽; 16%; 240 месяцев', expected: 'Ошибка суммы' },
     ];
-    // «платеж» without ё is still a payment, so «a» passes; «b» to «e» break the rules, «d» and «f» do not.
+    // «платеж» without ё is still a payment, so «a» passes. «b», «c» and «e» break the rules; «d» and «f» are correct.
     assert.deepEqual(contractProblems(rows), [
       '«b»: the input is valid, but no payment is expected',
       '«c»: the input is invalid, but no error is expected',

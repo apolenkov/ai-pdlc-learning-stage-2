@@ -10,7 +10,7 @@ A learner who skipped step 1 restores its result here. Then they specify a form-
 
 AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material: the learner's agent reads them while doing the steps.
 
-The kit is Markdown only. What keeps its documents consistent is [`scripts/check.ts`](scripts/check.ts): it runs on Node.js 26 without runtime dependencies, and only its type check installs two packages, pinned in a lockfile. Learner documents are read one at a time, so some facts repeat on purpose and the check keeps the copies equal.
+The kit is Markdown only. What keeps its documents consistent is [`scripts/check.ts`](scripts/check.ts): it recomputes the payments of the baseline contract, keeps the facts that repeat across learner documents equal, and checks the links between course steps, including the solved branches in `ai-pdlc-learning-stage-1`. Learner documents are read one at a time, so some facts repeat on purpose. The check runs on Node.js 26 without runtime dependencies; only its type check installs `tsc` and the Node.js types, pinned in a lockfile.
 
 The tests break one spot of an in-memory copy of the kit and expect the matching check to fail; the network is faked. A scheme of the checks and of CI is in [docs/maintenance.md](docs/maintenance.md).
 

@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: check-${{ github.ref }}
-  # A new push cancels the older run of a pull request; every commit on main keeps its own result.
+  # A new push cancels the older run of a pull request. On main a running check is never cancelled;
+  # only a run still waiting in the queue is replaced by the newest one.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -38,7 +39,7 @@ jobs:
       - name: Type-check
         run: |
           npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
-          npm exec --prefix scripts -- tsc -p scripts
+          npm exec --prefix scripts --no -- tsc -p scripts
       - name: Tests (each breaks one spot in a copy of the kit; the network is faked)
         run: node --test scripts/check.test.ts
       - name: Content (baseline contract, facts shared by the step documents, local links)
