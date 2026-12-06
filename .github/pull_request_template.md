@@ -10,7 +10,7 @@
 
 ## Проверки
 
-Замените `your_login` своим логином. Результат фактических команд (программа, Node.js и OpenSpec на этой ступени не запускались):
+Замените `your_login` своим логином. Результат фактических команд (программа, Node.js и OpenSpec на этом шаге не запускались):
 
 ```bash
 git diff course/your_login/stage-1-error-result...HEAD --check
