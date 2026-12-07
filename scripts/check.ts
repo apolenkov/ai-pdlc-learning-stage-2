@@ -1,6 +1,6 @@
 // Maintainer checks for the late-start kit of course step 2 (ai-pdlc-learning-stage-2).
-// The kit is Markdown only and learners never run this. The check has no dependencies and no
-// package.json: Node.js 26 runs TypeScript directly by stripping the types; CI also runs tsc.
+// The kit is Markdown only and learners never run this. The check has no dependencies: Node.js 26 runs
+// TypeScript directly by stripping the types. scripts/package.json only pins the packages of the tsc type check.
 //
 //   node scripts/check.ts            baseline contract, facts shared by the step documents, local links
 //   node scripts/check.ts --online   also the course pages, the step 1 reference branches, links to other steps

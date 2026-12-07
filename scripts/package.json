@@ -1,0 +1,11 @@
+{
+  "name": "ai-pdlc-learning-stage-2-checks",
+  "private": true,
+  "description": "Type-check tooling for the maintainer scripts. Learners do not need it: Node.js runs the checks directly.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}

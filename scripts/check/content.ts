@@ -71,6 +71,12 @@ export function checkContent(repo: Repo): Report {
   const approval = /одобрени[ея] не заменя|не заменяет человеческое одобрение/i;
   add(report, 'human-approval', ['README.md', 'AGENTS.md', 'review/request.md', 'ai/request.md'].filter((f) => !approval.test(flat(repo.read(f)))).map((f) => `${f}: the rule that automation does not replace approval is missing`));
 
+  // Step labels of the old route (R1–R4) were replaced by «шаг N»; they must not come back into the documents.
+  const oldLabel = /(?<![\p{L}\d])R[1-4](?![\p{L}\d])/gu;
+  add(report, 'old-step-labels', authoredMarkdown(repo).flatMap((file) =>
+    [...new Set(repo.read(file).match(oldLabel))].map((label) => `${file}: the old step label «${label}», write «шаг N»`),
+  ));
+
   const exists = (path: string) => repo.files.includes(path) || repo.files.some((f) => f.startsWith(`${path}/`));
   const local: string[] = [];
   for (const file of authoredMarkdown(repo)) {
