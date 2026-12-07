@@ -1,7 +1,7 @@
 # Network checks of the late-start kit for course step 2 (see docs/maintenance.md): course pages,
 # links between steps, the solved step 1 and 2 branches. They depend on pages and branches outside
 # this repository, so they run in their own workflow, only weekly and on demand: a foreign page that is
-# down must not turn a pull request or a commit on main red, and the README badge does not show it.
+# down must not turn a pull request red, and the README badge does not show it.
 # To check a change to external links before the weekly run, start it by hand or run
 # `node scripts/check.ts --online`.
 name: links
