@@ -189,6 +189,8 @@ git switch -c course/your_login/stage-3-reset-years course/your_login/stage-2-re
 - [Граница открытого и закрытого материала](https://github.com/apolenkov/ai-pdlc-learning/blob/main/docs/decisions/2026-10-10-open-learning-public-boundary.md): учебный материал публикуется открыто, командные материалы живут в закрытом репозитории.
 - [Архитектора зовут по признаку](https://github.com/apolenkov/ai-pdlc-learning/blob/main/docs/decisions/2026-10-16-architect-review-by-signal.md): правило описано в [`AGENTS.md`](AGENTS.md). Архитектора приглашают через `@`, если изменение затрагивает данные, интеграции, безопасность или производительность либо возник спор.
 
+История до 2026-11-23, когда создан этот репозиторий, перенесена из прежнего закрытого репозитория автора.
+
 ## Основные страницы курса
 
 - [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html)
