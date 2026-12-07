@@ -1,0 +1,46 @@
+# Maintainer checks of the late-start kit for course step 2 (see docs/maintenance.md).
+# Learners never need Node.js: their pull requests go between personal course/* branches in their
+# forks, so this workflow runs only for main of the course repository.
+# The README badge shows this workflow only: it needs no network, so a foreign page cannot turn it red.
+# The network checks live in links.yml.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  # A new push cancels the older run of a pull request. On main a running check is never cancelled;
+  # only a run still waiting in the queue is replaced by the newest one.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kit:
+    name: kit (types, tests, content)
+    if: github.repository == 'apolenkov/ai-pdlc-learning-stage-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+      # The check runs on plain Node.js. Only the type check needs packages; they come from
+      # scripts/package-lock.json with integrity hashes, without install scripts.
+      - name: Type-check
+        run: |
+          npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
+          npm exec --prefix scripts --no -- tsc -p scripts
+      - name: Tests (each breaks one spot in a copy of the kit; the network is faked)
+        run: node --test scripts/check.test.ts
+      - name: Content (baseline contract, facts shared by the step documents, local links)
+        run: node scripts/check.ts

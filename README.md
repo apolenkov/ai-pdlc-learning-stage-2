@@ -1,5 +1,23 @@
 # Шаг 2. Проверяем и согласуем: поздний старт
 
+[![check](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/apolenkov/ai-pdlc-learning-stage-2/actions/workflows/check.yml)
+
+**In English.** This is the late-start kit for step 2 of the course [AI PDLC Learning](https://github.com/apolenkov/ai-pdlc-learning), the main repository of the course. The course teaches analysts to turn a business request into reviewed requirements in Git, working alongside AI agents, and is taught in Russian.
+
+<details><summary>More in English</summary>
+
+A learner who skipped step 1 restores its result here. Then they specify a form-reset requirement in a personal branch, and the product owner approves it in a pull request. The exercise is a credit-calculator specification: its four baseline scenarios grow to five in step 1 and to eight in step 2.
+
+AI agents are part of the subject. `AGENTS.md` and the OpenSpec skills in `.agents/skills/` are course material: the learner's agent reads them while doing the steps.
+
+The kit is Markdown only. What keeps its documents consistent is [`scripts/check.ts`](scripts/check.ts): it recomputes the payments of the baseline contract, keeps the facts that repeat across learner documents equal and checks the local links. With `--online` it also checks the links between course steps and compares the solved branches in `ai-pdlc-learning-stage-1` with the baseline. Learner documents are read one at a time, so some facts repeat on purpose. The check runs on Node.js 26 without runtime dependencies; only its type check installs `typescript` and `@types/node`, pinned in a lockfile.
+
+The tests break one spot of an in-memory copy of the kit and expect the matching check to fail; the network is faked. A scheme of the checks and of CI is in [docs/maintenance.md](docs/maintenance.md).
+
+The OpenSpec skills in `.agents/skills/` are MIT-licensed by Fission AI, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+</details>
+
 Репозиторий для тех, кто пришёл на шаг 2 без результата шага 1: здесь сначала восстанавливается результат шага 1, затем добавляется требование сброса формы. Место в маршруте: шаг 1 «Требования в Git» → шаг 2 «Проверяем и согласуем» → шаг 3 «Изменение в OpenSpec».
 
 ![Исходные значения после сброса формы и три сценария в сравнении веток](docs/media/demo.gif)
@@ -27,7 +45,7 @@ Git нужен не ради ещё одной папки: он сохраняе
 
 В VS Code вызовите **Git: Clone Repository** (палитра команд или кнопка на стартовом экране), вставьте скопированный HTTPS-адрес своего fork и выберите папку учебных проектов. Откройте клонированную папку: она останется рабочей на шагах 1–3, новый clone на следующих шагах не нужен. В терминале: `git clone https://github.com/your_login/ai-pdlc-learning-stage-2.git` — вместо `your_login` подставьте свой логин; в GitLab возьмите адрес проекта, созданного импортом.
 
-В этом checkout `origin` — ваш fork: личные ветки отправляются туда кнопкой **Publish Branch** (или **Push**) в VS Code. Второй remote для учебного маршрута не нужен. Не отправляйте решение в `main` и не обходите её защиту. Одобрение по текущему diff даёт владелец продукта: он нажимает Approve. Аналитик и техлид оставляют замечания в PR. Архитектора приглашают через @, если изменение затрагивает данные, интеграции, безопасность или производительность, либо при споре: он пишет замечания (и `design.md`), но одобряет по-прежнему владелец продукта. После одобрения учебный PR можно смёржить только в личную base-ветку внутри своего fork. Для повторного прохождения добавьте одинаковый суффикс ко всем личным веткам.
+В этом checkout `origin` — ваш fork: личные ветки отправляются туда кнопкой **Publish Branch** (или **Push**) в VS Code. Второй remote для учебного маршрута не нужен. Не отправляйте решение в `main` и не обходите её защиту. Кто одобряет PR и когда приглашать архитектора, описано [ниже](#получите-одобрение-по-текущему-diff). После одобрения учебный PR можно смёржить только в личную base-ветку внутри своего fork. Для повторного прохождения добавьте одинаковый суффикс ко всем личным веткам.
 
 Если дерево уже содержит неожиданные правки или нужное имя ветки занято, остановитесь и уточните папку/имя. Ничего не сбрасывайте и не используйте force push. Проверка дерева в терминале: `git status --short --branch`
 
@@ -55,19 +73,23 @@ Git нужен не ради ещё одной папки: он сохраняе
 
 2. Добавьте правило и три сценария: сброс после успешного расчёта, сброс после ошибки и повторный сброс. В последнем сценарии явно укажите: состояние не меняется, расчёт не запускается, ошибка не показывается. Пять сценариев шага 1 должны сохраниться; итоговый договор содержит восемь сценариев. Когда сформулируете свой вариант, сверьтесь с [разобранным решением шага 2](https://github.com/apolenkov/ai-pdlc-learning-stage-1/compare/course/example/stage-1-error-result...course/example/stage-2-reset): откройте в сравнении файл `specification.md` и найдите правило сброса и три новых сценария. Это один способ разбора, а не образец для копирования.
 
-3. Проверьте и отправьте шаг 2: в **Source Control** прочитайте весь diff `specification.md`. В терминале: `git diff course/your_login/stage-1-error-result -- specification.md transfer.md`. Добавьте в staged только `specification.md` кнопкой **+**. В терминале: `git add specification.md`. Ещё раз прочитайте staged diff (`git diff --cached -- specification.md`), введите сообщение `docs: specify form reset behavior` и нажмите **Commit**. В терминале: `git commit -m "docs: specify form reset behavior"`. Отправьте ветку кнопкой **Publish Branch** в `origin`. В терминале: `git push -u origin course/your_login/stage-2-reset`. Проверьте ветку в своём fork в браузере; в терминале: `git ls-remote --heads origin course/your_login/stage-2-reset`
+3. Запишите архитектурное решение (его записывает аналитик). Проверьте признаки: данные, интеграции, безопасность, производительность, а также спор аналитика с техлидом. Результат — строка в шапке `specification.md` под заголовком: «Архитектурный разбор: не требуется» или «Архитектурный разбор: запрошен (признак)». Расчёт здесь локальный, значения не сохраняются и не отправляются, поэтому обычно подходит «не требуется».
 
-4. На странице своего fork откройте PR (в GitLab — MR): source — `course/your_login/stage-2-reset`, target — `course/your_login/stage-1-error-result` в том же fork. Обе личные ветки лежат в одном fork, поэтому PR создаётся внутри fork; общая `main` не является target учебного PR. Если платформа предлагает target в исходном репозитории курса, смените его на свой fork. На GitHub форма описания подставляется в PR автоматически из `.github/pull_request_template.md`. В GitLab шаблона нет: скопируйте текст из `.github/pull_request_template.md` в описание MR. Полные вопросы ревьюерам — в [review/request.md](review/request.md).
+4. Проверьте и отправьте шаг 2: в **Source Control** прочитайте весь diff `specification.md`. В терминале: `git diff course/your_login/stage-1-error-result -- specification.md transfer.md`. Добавьте в staged только `specification.md` кнопкой **+**. В терминале: `git add specification.md`. Ещё раз прочитайте staged diff (`git diff --cached -- specification.md`), введите сообщение `docs: specify form reset behavior` и нажмите **Commit**. В терминале: `git commit -m "docs: specify form reset behavior"`. Отправьте ветку кнопкой **Publish Branch** в `origin`. В терминале: `git push -u origin course/your_login/stage-2-reset`. Проверьте ветку в своём fork в браузере; в терминале: `git ls-remote --heads origin course/your_login/stage-2-reset`
+
+5. На странице своего fork откройте PR (в GitLab — MR): source — `course/your_login/stage-2-reset`, target — `course/your_login/stage-1-error-result` в том же fork. Обе личные ветки лежат в одном fork, поэтому PR создаётся внутри fork; общая `main` не является target учебного PR. Если платформа предлагает target в исходном репозитории курса, смените его на свой fork. На GitHub форма описания подставляется в PR автоматически из `.github/pull_request_template.md`. В GitLab шаблона нет: скопируйте текст из `.github/pull_request_template.md` в описание MR. Полные вопросы ревьюерам — в [review/request.md](review/request.md).
 
 Учебная задача — issue в своём fork; если курс проходят в компании, это задача в трекере команды. Порядок ведения — на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html); порядок доступа к трекеру в компании — в [корпоративных ресурсах](https://apolenkov.github.io/ai-pdlc-learning/corporate-resources.html#jira). Добавьте в задачу ссылку на PR; полный SHA ветки укажите, только если он запрошен. Не создавайте случайный ключ или родителя и не пишите, что review получено, пока его нет.
 
 ## Получите одобрение по текущему diff
 
-Одобрение по текущему diff даёт владелец продукта: он подтверждает цель и ожидаемый результат и нажимает Approve. Аналитик оставляет замечания о полноте требований и восьми сценариев, техлид — о реализуемости и проверках. Если изменение затрагивает данные, интеграции, безопасность или производительность либо остаётся спор, архитектора приглашают через @: он пишет замечания (и `design.md`), но одобряет по-прежнему владелец продукта.
+На шагах 2–4 одобрение по текущему diff даёт владелец продукта: он нажимает Approve. Аналитик и техлид оставляют замечания в PR (в GitLab — MR). Архитектора приглашают через @, если изменение затрагивает данные, интеграции, безопасность или производительность, либо при споре; он пишет замечания (и `design.md`), но одобряет по-прежнему владелец продукта. После новых коммитов владелец продукта одобряет последнюю версию заново. Автор не одобряет свой запрос; ИИ и автоматическая проверка одобрение не заменяют.
 
-На шаге 2 архитектурное решение записывает аналитик. Проверьте четыре признака и спор, затем запишите результат в шапке `specification.md` (под заголовком): «Архитектурный разбор: не требуется» или «Архитектурный разбор: запрошен (признак)». Если признак есть или аналитик и техлид не договорились, упомяните архитектора через @ в комментарии к PR и назовите признак или спор. Расчёт здесь локальный, введённые значения не сохраняются и не отправляются, поэтому обычно подходит «не требуется». Папка изменения появится только на шаге 3: там архитектор при необходимости пишет `design.md`, а аналитик ставит на него ссылку в шапке. Правка шапки — новый коммит: владелец продукта одобряет последнюю версию заново.
+На этом шаге аналитик оставляет замечания о полноте требований и восьми сценариев, техлид — о реализуемости и проверках, а владелец продукта перед одобрением подтверждает цель и ожидаемый результат.
 
-Каждое замечание примите и исправьте либо аргументированно отклоните в PR. После новых коммитов владелец продукта одобряет последнюю версию заново. Автор не одобряет свой запрос. Автоматическая команда и ИИ одобрение не заменяют.
+Если в шапке записано «запрошен», упомяните архитектора через @ в комментарии к PR и назовите признак или спор. Если признак или спор появились при review, сначала исправьте строку в шапке. Папка изменения появится только на шаге 3: там архитектор при необходимости пишет `design.md`, а аналитик ставит на него ссылку в шапке. Правка шапки — новый коммит: владелец продукта одобряет последнюю версию заново.
+
+Каждое замечание примите и исправьте либо аргументированно отклоните в PR.
 
 После одобрения можно запросить необязательную [помощь ИИ](ai/request.md) в этой же папке и ветке шага 2. Если вы приняли предложения, сохраните их в том же diff: владелец продукта одобряет новую версию заново. Отдельные AI-ветки и параллельные упражнения в курсе не требуются.
 
@@ -212,3 +234,7 @@ sed -n '1,240p' docs/developer-handoff.md
 ```
 
 Если SHA недоступен, дерево грязное или файлы не совпадают с передачей, остановитесь. Переход к Change, Apply и коду требует отдельного разрешения.
+
+## Сопровождение эталона
+
+Проверки эталона и их запуск описаны в [docs/maintenance.md](docs/maintenance.md). Ученику они не нужны. Об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).

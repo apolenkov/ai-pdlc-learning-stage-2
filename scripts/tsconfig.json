@@ -1,0 +1,19 @@
+{
+  // Type-checks scripts/*.ts: `npm ci --prefix scripts --ignore-scripts && npm exec --prefix scripts --no -- tsc -p scripts`.
+  // Node.js runs the files directly by stripping types, so only erasable syntax is allowed.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}
