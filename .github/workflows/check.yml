@@ -1,0 +1,43 @@
+# Maintainer checks of the late-start kit for course step 2 (see docs/maintenance.md).
+# Learners never need Node.js: their pull requests go between personal course/* branches in their
+# forks, so this workflow runs only for main of the course repository.
+# The README badge shows this workflow only: it needs no network, so a foreign page cannot turn it red.
+# The network checks live in links.yml.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kit:
+    name: kit (types, tests, content)
+    if: github.repository == 'apolenkov/ai-pdlc-learning-stage-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+      # The check runs on plain Node.js; tsc and the Node.js types are installed here only, pinned.
+      - name: Type-check
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@7.0.2 @types/node@26.6.11
+          npx --no-install tsc -p scripts
+      - name: Tests (each breaks one spot in a copy of the kit; the network is faked)
+        run: node --test scripts/check.test.ts
+      - name: Content (baseline contract, facts shared by the step documents, local links)
+        run: node scripts/check.ts
