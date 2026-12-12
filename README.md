@@ -24,7 +24,7 @@ The OpenSpec skills in `.agents/skills/` are MIT-licensed by Fission AI, see [TH
 
 | | |
 | --- | --- |
-| Шаг курса | [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html) |
+| Шаг курса | [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s2-review.html) |
 | Вход | Два варианта. (а) Вы прошли шаг 1 в fork `ai-pdlc-learning-stage-1`: этот репозиторий не нужен, продолжайте в своей папке по странице шага 2. (б) Поздний старт: вы здесь, результат шага 1 сначала восстанавливается |
 | Действие | Описать в личной ветке требование сброса формы и открыть запрос на review (PR, в GitLab — MR) к ветке шага 1 |
 | Результат | PR между двумя личными ветками, одобренный владельцем продукта; в `specification.md` восемь сценариев |
@@ -61,7 +61,7 @@ Git нужен не ради ещё одной папки: он сохраняе
 
 ## Дальше по курсу
 
-Следующий шаг — обязательный шаг 3 «Изменение в OpenSpec» ([страница шага](https://apolenkov.github.io/ai-pdlc-learning/guides/s3-openspec.html)); если практику SDD и OpenSpec из подготовки вы ещё не проходили, начните со [страницы практики](https://apolenkov.github.io/ai-pdlc-learning/guides/p3-sdd.html). В том же checkout обновите `AGENTS.md`, инициализируйте OpenSpec командой `openspec init --tools none` и перенесите восемь сценариев в активный Change. Команда `openspec init --tools kilocode` не нужна: навыки уже лежат в ветке, а init поставил бы набор из профиля OpenSpec на вашем компьютере вместо набора для планирования. Навыки лежат в универсальном `.agents/skills`: маршрутизатор `openspec` и три навыка планирования (`openspec-explore`, `openspec-propose`, `openspec-update-change`). Этот каталог автоматически читают Kilo и другие агенты. Команд `/opsx` нет: OpenSpec 2.0 их убрал. В этом checkout нет приложения; Apply и реализация запрещены. Затем идут шаг 4 «Команда продукта» и шаг 5 «Контекст продукта».
+Следующий шаг — обязательный шаг 3 «Изменение в OpenSpec» ([страница шага](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s3-openspec.html)); если практику SDD и OpenSpec из подготовки вы ещё не проходили, начните со [страницы практики](https://apolenkov.github.io/ai-pdlc-learning-site/guides/p3-sdd.html). В том же checkout обновите `AGENTS.md`, инициализируйте OpenSpec командой `openspec init --tools none` и перенесите восемь сценариев в активный Change. Команда `openspec init --tools kilocode` не нужна: навыки уже лежат в ветке, а init поставил бы набор из профиля OpenSpec на вашем компьютере вместо набора для планирования. Навыки лежат в универсальном `.agents/skills`: маршрутизатор `openspec` и три навыка планирования (`openspec-explore`, `openspec-propose`, `openspec-update-change`). Этот каталог автоматически читают Kilo и другие агенты. Команд `/opsx` нет: OpenSpec 2.0 их убрал. В этом checkout нет приложения; Apply и реализация запрещены. Затем идут шаг 4 «Команда продукта» и шаг 5 «Контекст продукта».
 
 Работать с требованиями на шагах 1–3 можно без модели. Если вы используете ИИ как помощника, оставляйте принятые правки в текущем документе и ветке; отдельные AI-ветки курса не нужны.
 
@@ -80,14 +80,14 @@ Git нужен не ради ещё одной папки: он сохраняе
 
 ## Основные страницы курса
 
-- [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning/guides/s1-git.html)
-- [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html)
-- [SDD и OpenSpec — практика из подготовки](https://apolenkov.github.io/ai-pdlc-learning/guides/p3-sdd.html)
-- [Шаг 3. Изменение в OpenSpec — обязательный](https://apolenkov.github.io/ai-pdlc-learning/guides/s3-openspec.html)
-- [Шаг 4. Команда продукта](https://apolenkov.github.io/ai-pdlc-learning/guides/s4-team.html)
-- [Шаг 5. Контекст продукта — изолированный продуктовый Store](https://apolenkov.github.io/ai-pdlc-learning/guides/s4-product.html)
+- [Шаг 1. Требования в Git](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s1-git.html)
+- [Шаг 2. Проверяем и согласуем](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s2-review.html)
+- [SDD и OpenSpec — практика из подготовки](https://apolenkov.github.io/ai-pdlc-learning-site/guides/p3-sdd.html)
+- [Шаг 3. Изменение в OpenSpec — обязательный](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s3-openspec.html)
+- [Шаг 4. Команда продукта](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s4-team.html)
+- [Шаг 5. Контекст продукта — изолированный продуктовый Store](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s4-product.html)
 
-Каталог курса: <https://apolenkov.github.io/ai-pdlc-learning/guides/>.
+Каталог курса: <https://apolenkov.github.io/ai-pdlc-learning-site/guides/>.
 
 ## Отдельная передача шага 2 в реализацию
 

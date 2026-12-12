@@ -28,7 +28,7 @@
 
 5. На странице своего fork откройте PR (в GitLab — MR): source — `course/your_login/stage-2-reset`, target — `course/your_login/stage-1-error-result` в том же fork. Обе личные ветки лежат в одном fork, поэтому PR создаётся внутри fork; общая `main` не является target учебного PR. Если платформа предлагает target в исходном репозитории курса, смените его на свой fork. На GitHub форма описания подставляется в PR автоматически из `.github/pull_request_template.md`. В GitLab шаблона нет: скопируйте текст из `.github/pull_request_template.md` в описание MR. Полные вопросы ревьюерам — в [review/request.md](../review/request.md).
 
-Учебная задача — issue в своём fork; если курс проходят в компании, это задача в трекере команды. Порядок ведения — на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning/guides/s2-review.html); порядок доступа к трекеру в компании — в [корпоративных ресурсах](https://apolenkov.github.io/ai-pdlc-learning/corporate-resources.html#jira). Добавьте в задачу ссылку на PR; полный SHA ветки укажите, только если он запрошен. Не создавайте случайный ключ или родителя и не пишите, что review получено, пока его нет.
+Учебная задача — issue в своём fork; если курс проходят в компании, это задача в трекере команды. Порядок ведения — на [странице шага 2](https://apolenkov.github.io/ai-pdlc-learning-site/guides/s2-review.html); порядок доступа к трекеру в компании — в [корпоративных ресурсах](https://apolenkov.github.io/ai-pdlc-learning-site/corporate-resources.html#jira). Добавьте в задачу ссылку на PR; полный SHA ветки укажите, только если он запрошен. Не создавайте случайный ключ или родителя и не пишите, что review получено, пока его нет.
 
 ## Получите одобрение по текущему diff
 
