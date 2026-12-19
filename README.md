@@ -1,3 +1,11 @@
+> **Архив: репозиторий перенесён.** Комплект «Шаг 2. Проверяем и согласуем (поздний старт)» теперь — папка [`stages/stage-2`](https://github.com/apolenkov/ai-pdlc-learning-site/tree/main/stages/stage-2) репозитория курса [ai-pdlc-learning-site](https://github.com/apolenkov/ai-pdlc-learning-site). Здесь правки больше не принимаются.
+>
+> История сохранена целиком: коммиты в новом репозитории те же, с теми же хэшами, поэтому адреса вида `…/tree/<хэш>` и команды из гайдов работают. Как получить комплект отдельным репозиторием (GitHub или GitLab), не делая fork всего репозитория курса, — в [инструкции](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#получите-комплект-отдельным-репозиторием).
+>
+> Здесь остаются теги и релиз с демонстрационным GIF.
+>
+> **Archived: this repository moved.** The kit "Step 2. Check and agree (late start)" is now the folder [`stages/stage-2`](https://github.com/apolenkov/ai-pdlc-learning-site/tree/main/stages/stage-2) of the course repository [ai-pdlc-learning-site](https://github.com/apolenkov/ai-pdlc-learning-site). Changes are no longer accepted here. The history is kept as it was: the commits in the new repository are the same, with the same hashes. To use the kit as a repository of its own without forking the whole course repository, see the [instructions](https://github.com/apolenkov/ai-pdlc-learning-site/blob/main/stages/README.md#получите-комплект-отдельным-репозиторием). The tags and the release with the demo GIF stay here.
+
 # Шаг 2. Проверяем и согласуем: поздний старт
 
 **In English.** This is the late-start kit for step 2 of the course [AI PDLC Learning](https://github.com/apolenkov/ai-pdlc-learning), the main repository of the course. The course teaches analysts to turn a business request into reviewed requirements in Git, working alongside AI agents, and is taught in Russian.
