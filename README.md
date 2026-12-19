@@ -27,7 +27,9 @@ The OpenSpec skills in `.agents/skills/` are MIT-licensed by Fission AI, see [TH
 | Действие  | Описать в личной ветке требование сброса формы и открыть запрос на review (PR, в GitLab — MR) к ветке шага 1                                                                                                          |
 | Результат | PR между двумя личными ветками, одобренный владельцем продукта; в `specification.md` восемь сценариев                                                                                                                 |
 
-**С чего начать.** На GitHub нажмите **Fork**. Если вы работаете в GitLab, создайте проект через
+## С чего начать
+
+На GitHub нажмите **Fork**. Если вы работаете в GitLab, создайте проект через
 **New project → Import project → Repository by URL** и вставьте адрес
 `https://github.com/apolenkov/ai-pdlc-learning-stage-2.git`.
 
@@ -122,4 +124,4 @@ sed -n '1,240p' docs/developer-handoff.md
 
 ## Сопровождение эталона
 
-Проверки эталона и их запуск описаны в [docs/maintenance.md](docs/maintenance.md). Ученику они не нужны. Об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).
+Проверки эталона и их запуск описаны в [docs/maintenance.md](docs/maintenance.md). Ученику они не нужны. Как предложить правку самому комплекту, описано в [CONTRIBUTING.md](CONTRIBUTING.md), об уязвимостях сообщайте по [SECURITY.md](SECURITY.md).
