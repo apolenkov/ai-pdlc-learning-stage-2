@@ -17,8 +17,9 @@ scripts/check.ts   1  исходные сценарии и платежи по �
                       ветки шагов 1 и 2 в ai-pdlc-learning-stage-1
         |
         v
-GitHub Actions     check  вручную (workflow_dispatch): typecheck, lint,
-                   format:check, layers, unused, copies, тесты и проверки 1-3
+GitHub Actions     check  PR в main и вручную (pull_request, workflow_dispatch):
+                          typecheck, lint, format:check, layers, unused,
+                          copies, тесты и проверки 1-3
                    links  вручную (workflow_dispatch): проверки 1-4, с --online
 ```
 
@@ -50,7 +51,7 @@ npm ci --prefix scripts --ignore-scripts && npm run check --prefix scripts
 
 ## CI
 
-Проверки идут в двух workflow вручную (`workflow_dispatch`). [`check`](../.github/workflows/check.yml) по ручному запуску (`gh workflow run check.yml`) запускает ровно `npm ci --prefix scripts --ignore-scripts && npm run check --prefix scripts`: проверку типов, lint (ESLint с деревом папок, ls-lint и лимит 12 `.ts`-файлов в папке), форматирования, слоёв, неиспользуемых файлов и экспортов, повторов, модульные тесты и проверку содержимого комплекта без сети. [`links`](../.github/workflows/links.yml) по ручному запуску (`gh workflow run links.yml`) проверяет ссылки и разобранные ветки через сеть. На push и PR не запускаются оба workflow; `links` отделён от `check`, чтобы недоступная чужая страница не роняла `check`. Перед запуском `links` внешние ссылки можно проверить командой `node scripts/check.ts --online`.
+Проверки идут в двух workflow. [`check`](../.github/workflows/check.yml) запускается на каждый PR в `main` (`pull_request`) и вручную (`gh workflow run check.yml`); он идёт около минуты и запускает ровно `npm ci --prefix scripts --ignore-scripts && npm run check --prefix scripts`: проверку типов, lint (ESLint с деревом папок, ls-lint и лимит 12 `.ts`-файлов в папке), форматирования, слоёв, неиспользуемых файлов и экспортов, повторов, модульные тесты и проверку содержимого комплекта без сети. [`links`](../.github/workflows/links.yml) по ручному запуску (`gh workflow run links.yml`) проверяет ссылки и разобранные ветки через сеть. `links` не запускается на push и PR; он отделён от `check`, чтобы недоступная чужая страница не роняла `check`. Перед запуском `links` внешние ссылки можно проверить командой `node scripts/check.ts --online`.
 
 Если `check` зелёный, а `links` красный, значит, изменились чужие ветки или страницы курса либо правка добавила битую внешнюю ссылку. SHA прочитанных веток есть в выводе задания.
 
@@ -60,4 +61,4 @@ npm ci --prefix scripts --ignore-scripts && npm run check --prefix scripts
 
 В `.agents/skills/` лежат маршрутизатор `openspec` и три навыка планирования для шага 3. Их генерирует [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT, Fission AI; текст лицензии в [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)) командой `openspec update`, руками их не правят. Маршрутизатор упоминает и другие навыки OpenSpec. В комплект они не входят: Apply и реализация в курсе запрещены.
 
-Об уязвимостях сообщайте по [SECURITY.md](../SECURITY.md).
+Как предложить правку, описано в [CONTRIBUTING.md](../CONTRIBUTING.md), об уязвимостях сообщайте по [SECURITY.md](../SECURITY.md).
